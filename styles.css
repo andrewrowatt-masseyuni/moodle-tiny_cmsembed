@@ -1,0 +1,108 @@
+/* The chooser of CMS content. */
+.tiny-cmsembed-chooser-section + .tiny-cmsembed-chooser-section {
+    margin-top: 1.5rem;
+    padding-top: 1.25rem;
+    border-top: 1px solid #e3e7eb;
+}
+
+.tiny-cmsembed-chooser-heading {
+    margin: 0 0 0.25rem;
+    font-size: 1.1rem;
+    font-weight: 600;
+}
+
+.tiny-cmsembed-chooser-help {
+    margin: 0 0 0.75rem;
+    color: #5b6670;
+    font-size: 0.9rem;
+}
+
+.tiny-cmsembed-chooser-types {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr));
+    gap: 0.75rem;
+}
+
+.tiny-cmsembed-chooser-activities {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.tiny-cmsembed-chooser-type,
+.tiny-cmsembed-chooser-activity {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.75rem;
+    width: 100%;
+    padding: 0.75rem 0.9rem;
+    border: 1px solid #d5dce2;
+    border-radius: 14px;
+    background: #fff;
+    color: inherit;
+    text-align: left;
+    transition: border-color 0.15s, box-shadow 0.15s;
+}
+
+.tiny-cmsembed-chooser-activity {
+    align-items: center;
+}
+
+.tiny-cmsembed-chooser-type:hover,
+.tiny-cmsembed-chooser-type:focus-visible,
+.tiny-cmsembed-chooser-activity:hover,
+.tiny-cmsembed-chooser-activity:focus-visible {
+    border-color: var(--brand-primary, #0f6cbf);
+    box-shadow: 0 0 0 3px rgba(15, 108, 191, 0.15);
+    outline: none;
+}
+
+.tiny-cmsembed-chooser-icon {
+    flex: none;
+    width: 2rem;
+    height: 2rem;
+    object-fit: contain;
+}
+
+.tiny-cmsembed-chooser-typetext,
+.tiny-cmsembed-chooser-activitytext {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 0.15rem;
+    min-width: 0;
+}
+
+.tiny-cmsembed-chooser-name {
+    font-weight: 600;
+}
+
+.tiny-cmsembed-chooser-description,
+.tiny-cmsembed-chooser-meta {
+    color: #5b6670;
+    font-size: 0.85rem;
+}
+
+.tiny-cmsembed-chooser-description p {
+    margin: 0;
+}
+
+.tiny-cmsembed-chooser-empty {
+    margin: 0;
+    color: #5b6670;
+    font-style: italic;
+}
+
+.tiny-cmsembed-chip {
+    flex: none;
+    padding: 0.1rem 0.6rem;
+    border-radius: 999px;
+    background: #eef1f4;
+    color: #3b4650;
+    font-size: 0.75rem;
+    font-weight: 500;
+    white-space: nowrap;
+}

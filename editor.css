@@ -1,0 +1,111 @@
+/* Embeds in the editor: loaded into the editor's iframe by tiny_cmsembed/embeds. */
+.cmsembed {
+    position: relative;
+    margin: 0 0 1rem;
+    border: 1px dashed #b4c0cb;
+    border-radius: 12px;
+    cursor: default;
+}
+
+.cmsembed[data-mce-selected] {
+    outline: 2px solid #0f6cbf;
+    outline-offset: 2px;
+}
+
+/* The token is the saved form of the embed: the preview shows it. */
+.cmsembed > .nolink {
+    display: none;
+}
+
+.cmsembed-editor-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    padding: 0.35rem 0.5rem 0.35rem 0.75rem;
+    border-bottom: 1px dashed #b4c0cb;
+    border-radius: 12px 12px 0 0;
+    background: #f5f7f9;
+    color: #36424d;
+    font: 13px/1.3 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    user-select: none;
+}
+
+.cmsembed-editor-label {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.4rem;
+    min-width: 0;
+}
+
+.cmsembed-editor-type {
+    font-weight: 600;
+}
+
+.cmsembed-editor-name::before {
+    content: "\00B7";
+    margin-right: 0.4rem;
+    color: #8a97a3;
+}
+
+.cmsembed-editor-chip {
+    padding: 0.05rem 0.55rem;
+    border-radius: 999px;
+    background: #e3e9ef;
+    color: #36424d;
+    font-size: 11px;
+    font-weight: 500;
+}
+
+.cmsembed-editor-buttons {
+    display: flex;
+    flex: none;
+    gap: 0.25rem;
+}
+
+.cmsembed-editor-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    padding: 0;
+    border: 1px solid #c6d0d9;
+    border-radius: 999px;
+    background: #fff;
+    color: #36424d;
+    cursor: pointer;
+}
+
+.cmsembed-editor-button:hover:not(:disabled) {
+    border-color: #0f6cbf;
+    background: #0f6cbf;
+    color: #fff;
+}
+
+.cmsembed-editor-button:disabled {
+    opacity: 0.4;
+    cursor: default;
+}
+
+.cmsembed-editor-preview {
+    padding: 0.75rem;
+}
+
+.cmsembed-editor-preview .cmsembed-content,
+.cmsembed-editor-preview .filter-cmsembed-notice {
+    margin: 0;
+}
+
+.filter-cmsembed-notice {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.5rem;
+    padding: 0.6rem 0.9rem;
+    border: 1px dashed #c9a227;
+    border-radius: 10px;
+    background: #fffbea;
+    color: #5c4a06;
+    font-size: 0.9rem;
+}

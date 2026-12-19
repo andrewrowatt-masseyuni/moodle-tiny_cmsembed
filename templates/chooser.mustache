@@ -1,0 +1,106 @@
+{{!
+    This file is part of Moodle - http://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+}}
+{{!
+    @template tiny_cmsembed/chooser
+
+    The body of the chooser: CMS types to add as new embeds, and CMS activities of the course to add as references.
+
+    Context variables required for this template:
+    * types - The types: idnumber, name, description (HTML) and iconurl.
+    * hastypes - Whether there are any types.
+    * activities - The activities: cmid, name, tokenname (the name as stored), type (idnumber), typename, iconurl,
+      section, hidden and stealth.
+    * hasactivities - Whether there are any activities.
+    * hascourse - Whether the editor is in a course.
+
+    Example context (json):
+    {
+        "types": [
+            {
+                "idnumber": "assignmentdashboard",
+                "name": "Assignment dashboard",
+                "description": "<p>Key information about an assignment at a glance.</p>",
+                "iconurl": "https://example.com/icon.svg"
+            }
+        ],
+        "hastypes": true,
+        "activities": [
+            {
+                "cmid": 12,
+                "name": "Essay 1 dashboard",
+                "tokenname": "Essay 1 dashboard",
+                "type": "assignmentdashboard",
+                "typename": "Assignment dashboard",
+                "iconurl": "https://example.com/icon.svg",
+                "section": "Week 1",
+                "hidden": false,
+                "stealth": true
+            }
+        ],
+        "hasactivities": true,
+        "hascourse": true
+    }
+}}
+<div class="tiny-cmsembed-chooser">
+    <section class="tiny-cmsembed-chooser-section" aria-labelledby="tiny-cmsembed-chooser-new-{{uniqid}}">
+        <h3 class="tiny-cmsembed-chooser-heading" id="tiny-cmsembed-chooser-new-{{uniqid}}">{{#str}} addnew, tiny_cmsembed {{/str}}</h3>
+        <p class="tiny-cmsembed-chooser-help">{{#str}} addnew_help, tiny_cmsembed {{/str}}</p>
+        {{#hastypes}}
+        <div class="tiny-cmsembed-chooser-types">
+            {{#types}}
+            <button type="button" class="tiny-cmsembed-chooser-type" data-cmsembed-choice="new" data-type="{{idnumber}}" data-typename="{{name}}">
+                <img src="{{iconurl}}" alt="" class="tiny-cmsembed-chooser-icon">
+                <span class="tiny-cmsembed-chooser-typetext">
+                    <span class="tiny-cmsembed-chooser-name">{{name}}</span>
+                    <span class="tiny-cmsembed-chooser-description">{{{description}}}</span>
+                </span>
+            </button>
+            {{/types}}
+        </div>
+        {{/hastypes}}
+        {{^hastypes}}
+        <p class="tiny-cmsembed-chooser-empty">{{#str}} notypes, tiny_cmsembed {{/str}}</p>
+        {{/hastypes}}
+    </section>
+    <section class="tiny-cmsembed-chooser-section" aria-labelledby="tiny-cmsembed-chooser-existing-{{uniqid}}">
+        <h3 class="tiny-cmsembed-chooser-heading" id="tiny-cmsembed-chooser-existing-{{uniqid}}">{{#str}} addexisting, tiny_cmsembed {{/str}}</h3>
+        <p class="tiny-cmsembed-chooser-help">{{#str}} addexisting_help, tiny_cmsembed {{/str}}</p>
+        {{#hasactivities}}
+        <ul class="tiny-cmsembed-chooser-activities">
+            {{#activities}}
+            <li>
+                <button type="button" class="tiny-cmsembed-chooser-activity" data-cmsembed-choice="existing" data-cmid="{{cmid}}" data-type="{{type}}" data-tokenname="{{tokenname}}" data-typename="{{typename}}">
+                    <img src="{{iconurl}}" alt="" class="tiny-cmsembed-chooser-icon">
+                    <span class="tiny-cmsembed-chooser-activitytext">
+                        <span class="tiny-cmsembed-chooser-name">{{name}}</span>
+                        <span class="tiny-cmsembed-chooser-meta">{{typename}}{{#section}} · {{section}}{{/section}}</span>
+                    </span>
+                    {{#hidden}}<span class="tiny-cmsembed-chip">{{#str}} hidden, tiny_cmsembed {{/str}}</span>{{/hidden}}
+                    {{#stealth}}<span class="tiny-cmsembed-chip">{{#str}} stealth, tiny_cmsembed {{/str}}</span>{{/stealth}}
+                </button>
+            </li>
+            {{/activities}}
+        </ul>
+        {{/hasactivities}}
+        {{^hasactivities}}
+        <p class="tiny-cmsembed-chooser-empty">
+            {{#hascourse}}{{#str}} noactivities, tiny_cmsembed {{/str}}{{/hascourse}}
+            {{^hascourse}}{{#str}} notincourse, tiny_cmsembed {{/str}}{{/hascourse}}
+        </p>
+        {{/hasactivities}}
+    </section>
+</div>
