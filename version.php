@@ -26,11 +26,11 @@ defined('MOODLE_INTERNAL') || die();
 
 $plugin->component    = 'tiny_cmsembed';
 $plugin->release      = '1.0';
-$plugin->version      = 2026121900;
+$plugin->version      = 2026121901;
 $plugin->requires     = 2024100700;
 $plugin->supported    = [405, 405];
 $plugin->maturity     = MATURITY_STABLE;
 $plugin->dependencies = [
     'mod_cms' => 2024090322,
-    'filter_cmsembed' => 2026121900,
+    'filter_cmsembed' => 2026121901,
 ];

@@ -16,6 +16,7 @@ Feature: Add CMS content in the TinyMCE editor
       | user     | course | role           |
       | teacher1 | C1     | editingteacher |
       | student1 | C1     | student        |
+    And the "cmsembed" filter is "on"
     And the CMS embed test type exists
     And the following "activities" exist:
       | activity | name      | course | content           | contentformat |
@@ -80,3 +81,16 @@ Feature: Add CMS content in the TinyMCE editor
     And I press "Save and display"
     And I should see "Page start"
     And I should not see "Row B"
+
+  @javascript
+  Scenario: CMS content whose data was removed, as in a forum post, is ordinary text in the editor
+    Given the following "activities" exist:
+      | activity | name      | course | content                                                               | contentformat |
+      | page     | PageName2 | C1     | <div class="cmsembed"><span class="nolink">Teaching team</span></div> | 1             |
+    When I am on the PageName2 "page activity editing" page logged in as teacher1
+    And I switch to the "Page content" TinyMCE editor iframe
+    Then I should see "Teaching team"
+    And ".cmsembed-editor-bar" "css_element" should not exist
+    And I switch to the main frame
+    And I press "Save and display"
+    And I should see "Teaching team"

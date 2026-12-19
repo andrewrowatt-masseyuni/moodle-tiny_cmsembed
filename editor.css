@@ -1,5 +1,9 @@
-/* Embeds in the editor: loaded into the editor's iframe by tiny_cmsembed/embeds. */
-.cmsembed {
+/*
+ * Embeds in the editor: loaded into the editor's iframe by tiny_cmsembed/embeds.
+ *
+ * Only embeds are made non-editable. A block whose data was removed, as in a forum post, is just text.
+ */
+.cmsembed[contenteditable="false"] {
     position: relative;
     margin: 0 0 1rem;
     border: 1px dashed #b4c0cb;
@@ -12,8 +16,8 @@
     outline-offset: 2px;
 }
 
-/* The token is the saved form of the embed: the preview shows it. */
-.cmsembed > .nolink {
+/* The span is the saved form of the embed: the preview shows it. */
+.cmsembed > .nolink[data-cmsembed] {
     display: none;
 }
 

@@ -33,8 +33,8 @@ import {getChoices} from './repository';
  * Asks the user what to add.
  *
  * @param {TinyMCE} editor
- * @returns {Promise<Object|null>} The data of the chosen button (choice, type, typename and, for an activity, cmid
- *     and tokenname), or null if the chooser was closed.
+ * @returns {Promise<Object|null>} The data of the chosen button (choice, type, typename and, for an activity, cmid,
+ *     name and tokenname), or null if the chooser was closed.
  */
 export const choose = async(editor) => {
     const body = getChoices(getContextId(editor)).then((choices) => Templates.render('tiny_cmsembed/chooser', {

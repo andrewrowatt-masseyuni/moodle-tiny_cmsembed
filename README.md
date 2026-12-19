@@ -1,9 +1,11 @@
 # CMS content for TinyMCE (tiny_cmsembed)
 
 Adds and edits mod_cms content, such as an *Assignment dashboard*, inside a
-TinyMCE text: a Label, a Page, a Book chapter or anything else filtered in a
-course. The content is shown on the page by the filter *CMS embeds*
-(`filter_cmsembed`); see its README for how embeds are stored and shown.
+TinyMCE text: a Label, a Page, a Book chapter or any other text in a course
+that Moodle filters but doesn't clean. In a forum post, for example, only the
+content's name is shown. The content is shown on the page by the filter *CMS
+embeds* (`filter_cmsembed`); see its README for how embeds are stored and shown,
+and where they work.
 mod_cms itself is not changed.
 
 Requires Moodle 4.5, mod_cms 2024090322 and filter_cmsembed.
@@ -38,8 +40,8 @@ Each embed is a block that can't be typed into. It shows:
 Selecting an embed (click it, or move to it with the keyboard) also shows a
 toolbar with the same four buttons. Double-click an embed to edit it.
 
-The bar and preview are never saved: the text holds only the embed's block
-and its JSON. The editor's word count still includes their text (but not a
+The bar and preview are never saved: the text holds only the embed's block,
+with its JSON in an attribute and its name as text. The editor's word count still includes their text (but not a
 preview's style sheets, which are moved into the editor's head).
 
 - **Edit** on content kept in the text opens the form again. Saving updates
@@ -60,7 +62,8 @@ user can read. On the page, the saved text links to its own files.
 
 ## Permissions
 
-The button shows only if the filter is turned on and the user has
+The button shows only if the filter is turned on (it is off when it is
+installed: see its README) and the user has
 `tiny/cmsembed:use` in the editor's context. By default editing teachers and
 managers have it, as with `moodle/course:manageactivities`. The web services
 check the same capability.

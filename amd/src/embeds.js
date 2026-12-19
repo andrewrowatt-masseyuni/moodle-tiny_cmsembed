@@ -115,7 +115,7 @@ const decorateQuietly = (editor, change) => {
  * @returns {Element[]}
  */
 const getWrappers = (editor) => Array.from(editor.getBody().querySelectorAll(`.${Token.WRAPPER_CLASS}`))
-    .filter((wrapper) => !wrapper.parentElement.closest(`.${PREVIEW_CLASS}`));
+    .filter((wrapper) => Token.isWrapper(wrapper) && !wrapper.parentElement.closest(`.${PREVIEW_CLASS}`));
 
 /**
  * Makes a button of the bar.
@@ -332,11 +332,12 @@ const getInsertionBlock = (editor) => {
  *
  * @param {TinyMCE} editor
  * @param {string} json
+ * @param {string} label Its name.
  * @param {Object|null} rendered Its preview, if already rendered.
  */
-const insertEmbed = (editor, json, rendered) => {
+const insertEmbed = (editor, json, label, rendered) => {
     const doc = editor.getDoc();
-    const wrapper = Token.makeWrapper(doc, json);
+    const wrapper = Token.makeWrapper(doc, json, label);
     if (rendered) {
         getState(editor).previews.set(json, rendered);
     }
@@ -399,14 +400,15 @@ export const addContent = async(editor) => {
     }
     if (chosen.cmsembedChoice === 'existing') {
         editor.selection.moveToBookmark(bookmark);
-        insertEmbed(editor, Token.referenceJson(Number(chosen.cmid), chosen.type, chosen.tokenname), null);
+        const json = Token.referenceJson(Number(chosen.cmid), chosen.type, chosen.tokenname);
+        insertEmbed(editor, json, chosen.name || chosen.typename || chosen.type, null);
         return;
     }
     const title = strings.addtitle.replace('{$a}', chosen.typename);
     const result = await openForm(editor, chosen.type, title, '');
     editor.focus();
     editor.selection.moveToBookmark(bookmark);
-    insertEmbed(editor, result.token, {
+    insertEmbed(editor, result.token, result.name || chosen.typename || chosen.type, {
         status: 'ok',
         html: result.html,
         name: result.name,
@@ -441,7 +443,8 @@ const editEmbed = async(editor, wrapper) => {
     const result = await openForm(editor, data.type, title, Token.getJson(wrapper));
     const newrendered = {...rendered, status: 'ok', html: result.html, name: result.name};
     state.previews.set(result.token, newrendered);
-    editor.undoManager.transact(() => Token.setJson(wrapper, result.token));
+    const label = result.name || rendered.typename || data.type;
+    editor.undoManager.transact(() => Token.setToken(wrapper, result.token, label));
     decorateQuietly(editor, () => showPreview(editor, wrapper, newrendered));
     editor.nodeChanged();
 };
@@ -503,10 +506,7 @@ const doAction = (editor, wrapper, action) => {
  * @param {TinyMCE} editor
  */
 const addContextToolbar = (editor) => {
-    const selected = () => {
-        const node = editor.selection.getNode();
-        return node && node.closest ? node.closest(`.${Token.WRAPPER_CLASS}`) : null;
-    };
+    const selected = () => Token.findWrapper(editor.selection.getNode());
     const buttons = {
         up: {icon: 'chevron-up', tooltip: strings.moveup},
         down: {icon: 'chevron-down', tooltip: strings.movedown},
@@ -568,7 +568,7 @@ export const setup = (editor) => {
 
         const body = editor.getBody();
         body.addEventListener('mouseover', (event) => {
-            const wrapper = event.target.closest && event.target.closest(`.${Token.WRAPPER_CLASS}`);
+            const wrapper = Token.findWrapper(event.target);
             if (wrapper) {
                 updateMoveButtons(wrapper);
             }
@@ -581,14 +581,14 @@ export const setup = (editor) => {
             }
             event.preventDefault();
             event.stopPropagation();
-            const wrapper = button.closest(`.${Token.WRAPPER_CLASS}`);
+            const wrapper = Token.findWrapper(button);
             if (button.disabled || !wrapper) {
                 return;
             }
             doAction(editor, wrapper, button.getAttribute(ACTION_ATTRIBUTE));
         });
         body.addEventListener('dblclick', (event) => {
-            const wrapper = event.target.closest && event.target.closest(`.${Token.WRAPPER_CLASS}`);
+            const wrapper = Token.findWrapper(event.target);
             if (wrapper && !event.target.closest(`[${ACTION_ATTRIBUTE}]`)) {
                 event.preventDefault();
                 editEmbed(editor, wrapper).catch(Notification.exception);
