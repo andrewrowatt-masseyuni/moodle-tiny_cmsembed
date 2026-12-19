@@ -21,19 +21,21 @@ use core_customfield\data_controller;
 use core_customfield\field_controller;
 use core_form\dynamic_form;
 use filter_cmsembed\local\embed;
+use filter_cmsembed\local\picture;
 use filter_cmsembed\local\token;
 use filter_cmsembed\local\types;
 use filter_cmsembed\local\value_formatter;
 use mod_cms\local\model\cms_types;
 use moodle_url;
 use tiny_cmsembed\local\helper;
+use tiny_cmsembed\local\picture_files;
 
 /**
  * Edits the values of a new embed: the custom fields and the list of its CMS type.
  *
  * It has the elements of mod_cms's activity form, made by the same custom field data controllers. Instead of being
  * saved, the values go back to the editor in the JSON of the embed. Rich text editors upload into the draft area of
- * the editor the embed is in, so their files are saved with the rest of the text.
+ * the editor the embed is in, so their files are saved with the rest of the text. Pictures are copied there.
  *
  * Arguments: contextid (of the editor), type (idnumber), draftitemid (of the editor, or 0 if it has no files) and token
  * (the JSON of the embed being edited, or empty for a new one).
@@ -199,6 +201,32 @@ class embed_form extends dynamic_form {
     }
 
     /**
+     * Whether a field is a picture that can't be changed, as the editor has no files.
+     *
+     * @param field_controller $field
+     * @return bool
+     */
+    protected function is_unavailable_picture(field_controller $field): bool {
+        return picture::is_picture($field) && !$this->get_draftitemid();
+    }
+
+    /**
+     * Makes the row shown for a picture that can't be changed.
+     *
+     * @param field_controller $field
+     * @param string $name The name that the element of the field would have.
+     * @return \HTML_QuickForm_element
+     */
+    protected function make_unavailable_picture(field_controller $field, string $name): \HTML_QuickForm_element {
+        return $this->_form->createElement(
+            'static',
+            $name . '_unavailable',
+            $field->get_formatted_name(),
+            get_string('picturesunavailable', 'tiny_cmsembed')
+        );
+    }
+
+    /**
      * Defines the form.
      */
     protected function definition() {
@@ -227,8 +255,12 @@ class embed_form extends dynamic_form {
                 $mform->setExpanded('category_' . $lastcategoryid);
             }
             $data = $this->make_data($field, []);
-            $data->instance_form_definition($mform);
             $name = $data->get_form_element_name();
+            if ($this->is_unavailable_picture($field)) {
+                $mform->addElement($this->make_unavailable_picture($field, $name));
+                continue;
+            }
+            $data->instance_form_definition($mform);
             // A number that is worked out, not typed in, has no element of that name.
             $element = $mform->elementExists($name) ? $mform->getElement($name) : null;
             if (self::is_editor($field) && !$this->get_draftitemid()) {
@@ -257,9 +289,13 @@ class embed_form extends dynamic_form {
         $repeatoptions = [];
         foreach ($columns as $column) {
             $data = $this->make_data($column, []);
-            $data->instance_form_definition($scratch);
             $cfname = $data->get_form_element_name();
             $name = self::list_element_name($data);
+            if ($this->is_unavailable_picture($column)) {
+                $repeatable[] = $this->make_unavailable_picture($column, $name);
+                continue;
+            }
+            $data->instance_form_definition($scratch);
             $element = $scratch->getElement($cfname);
             $element->setName($name);
             if (self::is_editor($column) && !$this->get_draftitemid()) {
@@ -370,6 +406,39 @@ class embed_form extends dynamic_form {
     }
 
     /**
+     * The value of a field's element, from the values of the embed.
+     *
+     * @param field_controller $field
+     * @param array $values Values by short name.
+     * @return mixed
+     */
+    protected function load_value(field_controller $field, array $values) {
+        if (picture::is_picture($field)) {
+            // A submitted file manager already has its draft area.
+            $load = $this->get_draftitemid() && !$this->is_submitted();
+            return $load ? picture_files::load($values[$field->get('shortname')] ?? '') : 0;
+        }
+        return $this->form_value($field, $this->make_data($field, $values));
+    }
+
+    /**
+     * The value to keep in the embed for a picture.
+     *
+     * @param field_controller $field
+     * @param mixed $value The submitted value: the draft area of its file manager.
+     * @param array $original The values of the embed being edited, by short name.
+     * @return string
+     */
+    protected function embed_picture(field_controller $field, $value, array $original): string {
+        if ($this->is_unavailable_picture($field)) {
+            // It wasn't in the form, so it stays as it was.
+            $kept = $original[$field->get('shortname')] ?? '';
+            return picture::get_url($kept) === '' ? '' : $kept;
+        }
+        return picture_files::save((int) $value, $this->get_draftitemid());
+    }
+
+    /**
      * The value to keep in the embed, from the value of a field's element.
      *
      * @param data_controller $data
@@ -397,13 +466,13 @@ class embed_form extends dynamic_form {
             'token' => $this->optional_param('token', '', PARAM_RAW),
         ];
         foreach ($this->get_fields() as $field) {
-            $fielddata = $this->make_data($field, $token->fields);
-            $data[$fielddata->get_form_element_name()] = $this->form_value($field, $fielddata);
+            $name = $this->make_data($field, [])->get_form_element_name();
+            $data[$name] = $this->load_value($field, $token->fields);
         }
         foreach ($token->list as $rownum => $row) {
             foreach ($this->get_columns() as $column) {
-                $columndata = $this->make_data($column, $row);
-                $data[self::list_element_name($columndata) . "[$rownum]"] = $this->form_value($column, $columndata);
+                $name = self::list_element_name($this->make_data($column, []));
+                $data[$name . "[$rownum]"] = $this->load_value($column, $row);
             }
         }
         $this->set_data($data);
@@ -472,20 +541,25 @@ class embed_form extends dynamic_form {
      */
     public function process_dynamic_submission(): array {
         $data = (array) $this->get_data();
+        $original = $this->get_token();
         $fields = [];
         foreach ($this->get_fields() as $field) {
             $fielddata = $this->make_data($field, []);
             $name = $fielddata->get_form_element_name();
-            if (array_key_exists($name, $data)) {
+            if (picture::is_picture($field)) {
+                $fields[$field->get('shortname')] = $this->embed_picture($field, $data[$name] ?? 0, $original->fields);
+            } else if (array_key_exists($name, $data)) {
                 $fields[$field->get('shortname')] = self::embed_value($fielddata, $data[$name]);
             }
         }
         $rows = [];
-        foreach ($this->get_submitted_rows($data) as $row) {
+        foreach ($this->get_submitted_rows($data) as $rownum => $row) {
             $values = [];
             foreach ($this->get_columns() as $column) {
                 $value = $row[$column->get('shortname')];
-                if ($value !== null) {
+                if (picture::is_picture($column)) {
+                    $values[$column->get('shortname')] = $this->embed_picture($column, $value, $original->list[$rownum] ?? []);
+                } else if ($value !== null) {
                     $values[$column->get('shortname')] = self::embed_value($this->make_data($column, []), $value);
                 }
             }

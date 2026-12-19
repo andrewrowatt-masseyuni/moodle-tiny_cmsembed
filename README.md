@@ -57,6 +57,12 @@ Images in rich-text fields are uploaded to the host text's draft area, so
 they are saved and backed up with the text. A text with no file area, such
 as a section name, can't take images.
 
+Picture fields (`customfield_picture`) have a file manager in the form, with a
+draft area of its own that nothing saves. When the form is submitted, the
+picture is copied to the host text's draft area, and it is copied back when the
+embed is edited (`local\picture_files`). In a text with no file area the form
+says that pictures can't be changed, and keeps those the embed has.
+
 Until the text is saved, those images are draft files. `format_text()`
 changes links to draft files into `brokenfile.php#` links, so that none
 show on a page before their text is saved. Previews change the links back

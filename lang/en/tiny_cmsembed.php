@@ -45,6 +45,7 @@ $string['moveup'] = 'Move up';
 $string['noactivities'] = 'There are no CMS activities in this course yet.';
 $string['notincourse'] = 'This text isn\'t in a course, so there are no CMS activities to add.';
 $string['notypes'] = 'No CMS types can be added here.';
+$string['picturesunavailable'] = 'Pictures can\'t be added or changed here, as this text can\'t have files.';
 $string['pluginname'] = 'CMS content';
 $string['privacy:metadata'] = 'The CMS content editor plugin does not store any personal data.';
 $string['reference'] = 'Activity';
