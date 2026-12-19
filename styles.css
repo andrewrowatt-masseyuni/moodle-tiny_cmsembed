@@ -106,3 +106,8 @@
     font-weight: 400;
     white-space: nowrap;
 }
+
+/* The description of a field, in its label in the form. */
+.tiny-cmsembed-field-desc p:last-child {
+    margin-bottom: 0;
+}

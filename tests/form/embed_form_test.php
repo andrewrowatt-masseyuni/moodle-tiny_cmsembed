@@ -169,6 +169,62 @@ final class embed_form_test extends \advanced_testcase {
     }
 
     /**
+     * The descriptions of the fields and of the list's columns are shown in the form.
+     */
+    public function test_descriptions(): void {
+        $this->resetAfterTest();
+        $this->setAdminUser();
+        $course = $this->getDataGenerator()->create_course();
+        $type = $this->create_test_type();
+        $handlers = [
+            \mod_cms\customfield\cmsfield_handler::create($type->get('id')),
+            \mod_cms\customfield\cmsuserlist_handler::create($type->get('id')),
+        ];
+        foreach ($handlers as $handler) {
+            foreach ($handler->get_fields() as $field) {
+                $shortname = $field->get('shortname');
+                $field->set('description', $shortname === 'title' ? '' : "<p>About <em>$shortname</em></p>");
+                $field->set('descriptionformat', FORMAT_HTML);
+                $field->save();
+            }
+        }
+
+        $args = [
+            'contextid' => \context_course::instance($course->id)->id,
+            'type' => 'testdashboard',
+            'draftitemid' => 0,
+            'token' => '',
+        ];
+        $form = new embed_form(null, null, 'post', '', [], true, $args, true);
+        $form->set_data_for_dynamic_submission();
+        $mform = (fn() => $this->_form)->call($form);
+
+        // In the label, under the name, in each row of the list too.
+        $names = [
+            'body' => 'customfield_body_editor',
+            'choice' => 'customfield_choice',
+            'count' => 'customfield_count',
+            'label' => 'cmsembedlist_label[0]',
+            'note' => 'cmsembedlist_note_editor[1]',
+            'kind' => 'cmsembedlist_kind[1]',
+        ];
+        foreach ($names as $shortname => $name) {
+            $label = $mform->getElement($name)->getLabel();
+            $this->assertStringStartsWith(ucfirst($shortname) . '<span class="tiny-cmsembed-field-desc', $label);
+            $this->assertStringContainsString("<p>About <em>$shortname</em></p>", $label);
+            $this->assertFalse($mform->elementExists($name . '_static'));
+        }
+        $this->assertSame('Title', $mform->getElement('customfield_title')->getLabel());
+        // A date has it in a row below.
+        $this->assertSame('Due', $mform->getElement('customfield_due')->getLabel());
+        $this->assertStringContainsString(
+            '<p>About <em>due</em></p>',
+            $mform->getElement('customfield_due_static')->toHtml()
+        );
+        $this->assertStringNotContainsString('&lt;span', $form->render());
+    }
+
+    /**
      * Types that need an activity can't be used.
      */
     public function test_unsupported_type(): void {

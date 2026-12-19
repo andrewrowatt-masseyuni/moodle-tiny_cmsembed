@@ -228,12 +228,15 @@ class embed_form extends dynamic_form {
             }
             $data = $this->make_data($field, []);
             $data->instance_form_definition($mform);
+            $name = $data->get_form_element_name();
+            // A number that is worked out, not typed in, has no element of that name.
+            $element = $mform->elementExists($name) ? $mform->getElement($name) : null;
             if (self::is_editor($field) && !$this->get_draftitemid()) {
-                $mform->getElement($data->get_form_element_name())->setMaxfiles(0);
+                $element->setMaxfiles(0);
             }
-            $description = $this->get_field_description($field);
-            if ($description !== '') {
-                $mform->addElement('static', $data->get_form_element_name() . '_static', '', $description);
+            $descriptionrow = $this->add_description($field, $name, $element);
+            if ($descriptionrow) {
+                $mform->addElement($descriptionrow);
             }
         }
     }
@@ -263,6 +266,10 @@ class embed_form extends dynamic_form {
                 $element->setMaxfiles(0);
             }
             $repeatable[] = $element;
+            $descriptionrow = $this->add_description($column, $name, $element);
+            if ($descriptionrow) {
+                $repeatable[] = $descriptionrow;
+            }
             $repeatoptions[$name] = [
                 'type' => $scratch->getCleanType($cfname, 0),
                 'default' => $this->form_value($column, $data),
@@ -293,6 +300,35 @@ class embed_form extends dynamic_form {
             true,
             self::LIST_DELETE
         );
+    }
+
+    /**
+     * Shows the description of a field in the label of its element, under the field's name.
+     *
+     * The label of a date is also its legend, where HTML would be read out as text, so a date gets a row below it instead.
+     *
+     * @param field_controller $field
+     * @param string $name The name of the element.
+     * @param \HTML_QuickForm_element|null $element The element, or null if the field doesn't have one.
+     * @return \HTML_QuickForm_element|null The row to add after the element, if the description isn't in the label.
+     */
+    protected function add_description(
+        field_controller $field,
+        string $name,
+        ?\HTML_QuickForm_element $element
+    ): ?\HTML_QuickForm_element {
+        $description = $this->get_field_description($field);
+        if ($description === '') {
+            return null;
+        }
+        if (!$element || $element instanceof \HTML_QuickForm_group) {
+            return $this->_form->createElement('static', $name . '_static', '', $description);
+        }
+        $element->setLabel($element->getLabel() . \html_writer::span(
+            $description,
+            'tiny-cmsembed-field-desc d-block small text-muted fw-normal mb-1'
+        ));
+        return null;
     }
 
     /**
