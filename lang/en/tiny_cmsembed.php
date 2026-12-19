@@ -49,4 +49,6 @@ $string['pluginname'] = 'CMS content';
 $string['privacy:metadata'] = 'The CMS content editor plugin does not store any personal data.';
 $string['reference'] = 'Activity';
 $string['remove'] = 'Remove';
+$string['spaceabove'] = 'Insert space above';
+$string['spacebelow'] = 'Insert space below';
 $string['stealth'] = 'Not on course page';

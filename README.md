@@ -31,14 +31,17 @@ block is an empty paragraph.
 Each embed is a block that can't be typed into. It shows:
 
 - a bar with the type, the name (and an *Activity* chip for a reference),
-  and buttons to **Move up**, **Move down**, **Edit** and **Remove**. Moving
-  swaps the block with the block before or after it, as the C4L plugin's
-  move does;
+  and buttons to **Move up**, **Move down**, **Insert space above**, **Insert
+  space below**, **Edit** and **Remove**. Moving swaps the block with the block
+  before or after it, as the C4L plugin's move does. Inserting space adds an
+  empty paragraph on that side of the embed and puts the cursor in it, as the
+  C4L plugin does for accordions: use it to type before an embed that starts the
+  text, or between two embeds;
 - a live preview, rendered by the server as the filter renders it on the
   page.
 
 Selecting an embed (click it, or move to it with the keyboard) also shows a
-toolbar with the same four buttons. Double-click an embed to edit it.
+toolbar with the same buttons. Double-click an embed to edit it.
 
 The bar and preview are never saved: the text holds only the embed's block,
 with its JSON in an attribute and its name as text. The editor's word count still includes their text (but not a

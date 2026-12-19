@@ -83,6 +83,45 @@ Feature: Add CMS content in the TinyMCE editor
     And I should not see "Row B"
 
   @javascript
+  Scenario: A teacher inserts space above and below CMS content, and types in it
+    Given a CMS embed test activity exists in course "C1"
+    And I am on the PageName1 "page activity editing" page logged in as teacher1
+    When I click on the "CMS content" button for the "Page content" TinyMCE editor
+    And I click on "[data-cmsembed-choice='existing']" "css_element" in the "Add CMS content" "dialogue"
+    And I scroll the "Page content" TinyMCE editor into view
+    And I switch to the "Page content" TinyMCE editor iframe
+    And I should see "Row B" in the ".cmsembed-editor-preview" "css_element"
+    # With the buttons of its bar, once it starts the text.
+    And I click on "Move up" "button" in the ".cmsembed-editor-bar" "css_element"
+    And the "disabled" attribute of ".cmsembed-editor-up" "css_element" should be set
+    And I click on "Insert space above" "button" in the ".cmsembed-editor-bar" "css_element"
+    And the "disabled" attribute of ".cmsembed-editor-up" "css_element" should not be set
+    And I type "Bar above"
+    And I click on "Insert space below" "button" in the ".cmsembed-editor-bar" "css_element"
+    And I type "Bar below"
+    Then "Bar above" "text" should appear before "Row B" "text"
+    And "Row B" "text" should appear before "Bar below" "text"
+    And "Bar below" "text" should appear before "Page start" "text"
+    # With the toolbar shown when it is selected.
+    And I click on ".cmsembed-editor-preview" "css_element"
+    And I switch to the main frame
+    And I click on "Insert space above" "button" in the ".tox-pop" "css_element"
+    And I switch to the "Page content" TinyMCE editor iframe
+    And I type "Toolbar above"
+    And I click on ".cmsembed-editor-preview" "css_element"
+    And I switch to the main frame
+    And I click on "Insert space below" "button" in the ".tox-pop" "css_element"
+    And I switch to the "Page content" TinyMCE editor iframe
+    And I type "Toolbar below"
+    And I switch to the main frame
+    And I press "Save and display"
+    And "Bar above" "text" should appear before "Toolbar above" "text"
+    And "Toolbar above" "text" should appear before "Row B" "text"
+    And "Row B" "text" should appear before "Toolbar below" "text"
+    And "Toolbar below" "text" should appear before "Bar below" "text"
+    And "Bar below" "text" should appear before "Page start" "text"
+
+  @javascript
   Scenario: CMS content whose data was removed, as in a forum post, is ordinary text in the editor
     Given the following "activities" exist:
       | activity | name      | course | content                                                               | contentformat |

@@ -13,7 +13,7 @@
 // You should have received a copy of the GNU General Public License
 // along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
 /**
- * Embeds in the editor: a live preview of each, with buttons to edit, move and remove it.
+ * Embeds in the editor: a live preview of each, with buttons to move it, insert space around it, edit and remove it.
  *
  * In the text an embed is only its block and token (see tiny_cmsembed/token). In the editor the block is not editable,
  * and gets a bar of buttons and a preview rendered by the server, as the filter renders it on the page. Both are
@@ -42,18 +42,28 @@ const STYLE_ATTRIBUTE = 'data-cmsembed-style';
 const CONTENT_EVENTS = 'SetContent Undo Redo';
 const FORM_CLASS = 'tiny_cmsembed\\form\\embed_form';
 
+/** @type {Object} The content of each button's icon, by action. The space ones are those of C4L accordions. */
 const ICONS = {
-    up: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">' +
-        '<path fill="currentColor" d="M8 3.5 2.5 9l1.06 1.06L8 5.62l4.44 4.44L13.5 9z"/></svg>',
-    down: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">' +
-        '<path fill="currentColor" d="M8 12.5 13.5 7l-1.06-1.06L8 10.38 3.56 5.94 2.5 7z"/></svg>',
-    edit: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">' +
-        '<path fill="currentColor" d="M11.7 1.3a1 1 0 0 1 1.4 0l1.6 1.6a1 1 0 0 1 0 1.4L5.4 13.6 1.5 14.5l.9-3.9zM3.3 11.5' +
-        'l-.4 1.6 1.6-.4 7.6-7.6-1.2-1.2z"/></svg>',
-    remove: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">' +
-        '<path fill="currentColor" d="M6 1h4l.5 1H14v1.5H2V2h3.5zM3 4.5h10l-.8 10.5H3.8zm3 2v6h1.2v-6zm2.8 0v6H10v-6z"/>' +
-        '</svg>',
+    up: '<path fill="currentColor" d="M8 3.5 2.5 9l1.06 1.06L8 5.62l4.44 4.44L13.5 9z"/>',
+    down: '<path fill="currentColor" d="M8 12.5 13.5 7l-1.06-1.06L8 10.38 3.56 5.94 2.5 7z"/>',
+    spaceabove: '<path fill="currentColor" d="M7.25 1h1.5v2h2v1.5h-2v2h-1.5v-2h-2V3h2z"/>' +
+        '<rect x="1.75" y="8.75" width="12.5" height="5.5" rx="1" fill="none" stroke="currentColor" stroke-width="1.5"/>',
+    spacebelow: '<rect x="1.75" y="1.75" width="12.5" height="5.5" rx="1" fill="none" stroke="currentColor" ' +
+        'stroke-width="1.5"/><path fill="currentColor" d="M7.25 9.5h1.5v2h2V13h-2v2h-1.5v-2h-2v-1.5h2z"/>',
+    edit: '<path fill="currentColor" d="M11.7 1.3a1 1 0 0 1 1.4 0l1.6 1.6a1 1 0 0 1 0 1.4L5.4 13.6 1.5 14.5l.9-3.9zM3.3 11.5' +
+        'l-.4 1.6 1.6-.4 7.6-7.6-1.2-1.2z"/>',
+    remove: '<path fill="currentColor" d="M6 1h4l.5 1H14v1.5H2V2h3.5zM3 4.5h10l-.8 10.5H3.8zm3 2v6h1.2v-6zm2.8 0v6H10v-6z"/>',
 };
+
+/**
+ * An icon.
+ *
+ * @param {string} action One of ICONS.
+ * @param {number} size In pixels.
+ * @returns {string}
+ */
+const getIcon = (action, size) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" width="${size}" ` +
+    `height="${size}" aria-hidden="true">${ICONS[action]}</svg>`;
 
 /** @type {Object} Strings, loaded once. */
 let strings = null;
@@ -65,8 +75,8 @@ let strings = null;
  */
 export const loadStrings = async() => {
     if (!strings) {
-        const keys = ['loading', 'edit', 'editactivity', 'remove', 'moveup', 'movedown', 'reference', 'hidden',
-            'edittitle', 'addtitle'];
+        const keys = ['loading', 'edit', 'editactivity', 'remove', 'moveup', 'movedown', 'spaceabove',
+            'spacebelow', 'reference', 'hidden', 'edittitle', 'addtitle'];
         const values = await getStrings(keys.map((key) => ({key, component})));
         strings = Object.fromEntries(keys.map((key, index) => [key, values[index]]));
     }
@@ -133,7 +143,7 @@ const makeButton = (doc, action, label) => {
     button.setAttribute(ACTION_ATTRIBUTE, action);
     button.setAttribute('aria-label', label);
     button.title = label;
-    button.innerHTML = ICONS[action];
+    button.innerHTML = getIcon(action, 14);
     return button;
 };
 
@@ -158,6 +168,8 @@ const decorate = (editor, wrapper) => {
         buttons.className = 'cmsembed-editor-buttons';
         buttons.appendChild(makeButton(doc, 'up', strings.moveup));
         buttons.appendChild(makeButton(doc, 'down', strings.movedown));
+        buttons.appendChild(makeButton(doc, 'spaceabove', strings.spaceabove));
+        buttons.appendChild(makeButton(doc, 'spacebelow', strings.spacebelow));
         buttons.appendChild(makeButton(doc, 'edit', strings.edit));
         buttons.appendChild(makeButton(doc, 'remove', strings.remove));
         bar.appendChild(buttons);
@@ -328,6 +340,18 @@ const getInsertionBlock = (editor) => {
 };
 
 /**
+ * Makes an empty paragraph, kept open by the editor's own filler, which is never saved.
+ *
+ * @param {Document} doc
+ * @returns {Element}
+ */
+const makeParagraph = (doc) => {
+    const paragraph = doc.createElement('p');
+    paragraph.innerHTML = '<br data-mce-bogus="1">';
+    return paragraph;
+};
+
+/**
  * Adds an embed after the block with the caret.
  *
  * @param {TinyMCE} editor
@@ -352,9 +376,7 @@ const insertEmbed = (editor, json, label, rendered) => {
         }
         // Something to type in after it.
         if (!wrapper.nextElementSibling) {
-            const paragraph = doc.createElement('p');
-            paragraph.innerHTML = '<br data-mce-bogus="1">';
-            wrapper.after(paragraph);
+            wrapper.after(makeParagraph(doc));
         }
     });
     refresh(editor);
@@ -469,6 +491,30 @@ const removeEmbed = (editor, wrapper) => {
 };
 
 /**
+ * Inserts an empty paragraph above or below an embed, and puts the caret in it.
+ *
+ * Without it, an embed at the start or end of the text, or next to another embed, leaves nowhere to type on that side.
+ *
+ * @param {TinyMCE} editor
+ * @param {Element} wrapper
+ * @param {string} where above or below
+ */
+const insertSpace = (editor, wrapper, where) => {
+    const paragraph = makeParagraph(editor.getDoc());
+    editor.undoManager.transact(() => {
+        if (where === 'above') {
+            wrapper.before(paragraph);
+        } else {
+            wrapper.after(paragraph);
+        }
+    });
+    editor.focus();
+    editor.selection.setCursorLocation(paragraph, 0);
+    editor.selection.scrollIntoView(paragraph);
+    editor.nodeChanged();
+};
+
+/**
  * Enables the move buttons that can move.
  *
  * @param {Element} wrapper
@@ -487,11 +533,15 @@ const updateMoveButtons = (wrapper) => {
  *
  * @param {TinyMCE} editor
  * @param {Element} wrapper
- * @param {string} action up, down, edit or remove
+ * @param {string} action up, down, spaceabove, spacebelow, edit or remove
  */
 const doAction = (editor, wrapper, action) => {
     if (action === 'up' || action === 'down') {
         moveEmbed(editor, wrapper, action);
+        updateMoveButtons(wrapper);
+    } else if (action === 'spaceabove' || action === 'spacebelow') {
+        insertSpace(editor, wrapper, action === 'spaceabove' ? 'above' : 'below');
+        // There is now something on that side to move past.
         updateMoveButtons(wrapper);
     } else if (action === 'edit') {
         editEmbed(editor, wrapper).catch(Notification.exception);
@@ -510,9 +560,14 @@ const addContextToolbar = (editor) => {
     const buttons = {
         up: {icon: 'chevron-up', tooltip: strings.moveup},
         down: {icon: 'chevron-down', tooltip: strings.movedown},
+        spaceabove: {icon: `${component}_spaceabove`, tooltip: strings.spaceabove},
+        spacebelow: {icon: `${component}_spacebelow`, tooltip: strings.spacebelow},
         edit: {icon: 'edit-block', tooltip: strings.edit},
         remove: {icon: 'remove', tooltip: strings.remove},
     };
+    ['spaceabove', 'spacebelow'].forEach((action) => {
+        editor.ui.registry.addIcon(`${component}_${action}`, getIcon(action, 24));
+    });
     Object.entries(buttons).forEach(([action, config]) => {
         editor.ui.registry.addButton(`${component}_${action}`, {
             ...config,
@@ -525,7 +580,8 @@ const addContextToolbar = (editor) => {
             onSetup: (api) => {
                 const update = () => {
                     const wrapper = selected();
-                    api.setEnabled(!!wrapper && (action === 'edit' || action === 'remove' || canMove(wrapper, action)));
+                    const moves = action === 'up' || action === 'down';
+                    api.setEnabled(!!wrapper && (!moves || canMove(wrapper, action)));
                 };
                 update();
                 editor.on('NodeChange', update);
